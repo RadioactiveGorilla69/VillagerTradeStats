@@ -17,8 +17,8 @@ repositories {
 	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
 	// for more information about repositories.
 	maven {
-		name 'Xander Maven'
-		url 'https://maven.isxander.dev/releases'
+		name = 'Xander Maven'
+		url = 'https://maven.isxander.dev/releases'
 	}
 	maven {
 		name = "Terraformers"
