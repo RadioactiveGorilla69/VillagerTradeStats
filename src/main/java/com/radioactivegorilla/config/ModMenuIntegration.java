@@ -11,6 +11,6 @@ public class ModMenuIntegration implements ModMenuApi {
             return ModMenuApi.super.getModConfigScreenFactory();
         }
 
-        return VillagerTradeStatsConfig::configScreen;
+        return YaclConfigIntegration::configScreen;
     }
 }
