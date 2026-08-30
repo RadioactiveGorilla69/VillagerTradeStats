@@ -12,6 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
@@ -50,9 +51,11 @@ public abstract class VillagerTradeStatsMixin extends Screen {
 
     @Inject(method = "renderContents", at = @At("RETURN"))
     private void renderOverlay(GuiGraphics context, int i, int j, float f, CallbackInfo ci) {
-        if(!isVillager()) {
+        if(!isSupportedMerchant()) {
             return;
         }
+
+        boolean villager = isVillager();
 
         VillagerTradeStatsConfig cfg = config();
 
@@ -71,9 +74,12 @@ public abstract class VillagerTradeStatsMixin extends Screen {
         int xpValueX = centerX + XP_COLUMN_OFFSET_X;
         int xpValueY = centerY + XP_COLUMN_OFFSET_Y;
 
-        renderBackground(context, backgroundX, backgroundY, cfg);
-        drawTradeStatsColumn(context, font, xpValueX, xpValueY, offers, scrollOff, highestXpPerTrade, cfg);
-        drawVillagerXp(context, font, handler, cfg);
+        if (villager) {
+            renderBackground(context, backgroundX, backgroundY, cfg);
+            drawVillagerXp(context, font, handler, cfg);
+        }
+
+        drawTradeStatsColumn(context, font, xpValueX, xpValueY, offers, scrollOff, highestXpPerTrade, cfg, villager);
     }
 
     @Unique
@@ -84,8 +90,8 @@ public abstract class VillagerTradeStatsMixin extends Screen {
     }
 
     @Unique
-    private void drawTradeStatsColumn(GuiGraphics context, Font font, int x, int y, MerchantOffers offers, int startIndex, int highestXpPerTrade, VillagerTradeStatsConfig cfg) {
-        if(cfg.showTradeXp) {
+    private void drawTradeStatsColumn(GuiGraphics context, Font font, int x, int y, MerchantOffers offers, int startIndex, int highestXpPerTrade, VillagerTradeStatsConfig cfg, boolean villager) {
+        if(villager && cfg.showTradeXp) {
             int xpTextY = y + XP_HEADER_OFFSET_Y; // 19 pixel offset
             context.drawString(font, "XP", x, xpTextY, 0xFF404040, false);
         }
@@ -97,8 +103,11 @@ public abstract class VillagerTradeStatsMixin extends Screen {
         for (int i = 0; i < Math.min(Math.max(offers.size() - startIndex, 0), MAX_VISIBLE_TRADES); i++) { //Math.max in case startIndex is ever greater than offer size (shouldn't happen in vanilla)
             int rowY = y + i * ROW_HEIGHT;
             MerchantOffer offer = offers.get(i + startIndex);
-            drawTradeXp(context, font, x, rowY, offer, highestXpPerTrade, highestXpColor, xpTextWidth, cfg);
             drawUsesLeft(context, font, tradesLeftX, rowY + 5, offer, cfg);
+
+            if (villager) {
+                drawTradeXp(context, font, x, rowY, offer, highestXpPerTrade, highestXpColor, xpTextWidth, cfg);
+            }
         }
     }
 
@@ -143,7 +152,8 @@ public abstract class VillagerTradeStatsMixin extends Screen {
     @Unique
     private void drawUsesLeft(GuiGraphics context, Font font, int x, int y, MerchantOffer offer, VillagerTradeStatsConfig cfg) {
         if(cfg.showUses) {
-            context.drawString(font, String.valueOf(offer.getMaxUses() - offer.getUses()), x, y, 0xFFFFFFFF, false);
+            int usesLeft = Math.max(0, offer.getMaxUses() - offer.getUses());
+            context.drawString(font, String.valueOf(usesLeft), x, y, 0xFFFFFFFF, false);
         }
     }
 
@@ -154,7 +164,13 @@ public abstract class VillagerTradeStatsMixin extends Screen {
     }
 
     @Unique
+    private boolean isSupportedMerchant() {
+        Entity entity = MerchantContext.get();
+        return entity instanceof AbstractVillager;
+    }
+
+    @Unique
     private VillagerTradeStatsConfig config() {
-        return VillagerTradeStatsConfig.HANDLER.instance();
+        return VillagerTradeStatsConfig.get();
     }
 }

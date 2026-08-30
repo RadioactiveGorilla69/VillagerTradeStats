@@ -32,10 +32,14 @@ dependencies {
 	mappings loom.officialMojangMappings()
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
+	modCompileOnly "dev.isxander:yet-another-config-lib:${project.yacl_version}"
+	modLocalRuntime "dev.isxander:yet-another-config-lib:${project.yacl_version}"
+
+	modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+	modLocalRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
+
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-	modImplementation "dev.isxander:yet-another-config-lib:${project.yacl_version}"
-	modImplementation("com.terraformersmc:modmenu:${project.modmenu_version}")
 }
 
 processResources {
